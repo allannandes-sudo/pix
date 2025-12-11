@@ -1,0 +1,44 @@
+server:
+  port: 8081
+  address: 0.0.0.0
+  fowarded-headers-strategy: framework
+spring:
+  jmx:
+    enabled: false
+  application:
+    name: pix
+
+  data:
+    mongodb:
+      uri: mongodb://pixuser:pixpass@localhost:27017/pixservice?authSource=admin
+  profiles:
+    active: mongodb
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: pix-service
+
+logging:
+  level:
+    org.springframework: INFO
+    com.pix.transfer.pix: INFO
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+  default-produces-media-type: application/json
+  default-consumes-media-type: application/json

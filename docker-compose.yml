@@ -1,0 +1,33 @@
+version: '3.8'
+services:
+  mongodb:
+    image: mongo:6.0
+    environment:
+      MONGO_INITDB_DATABASE: pixservice
+      MONGO_INITDB_ROOT_USERNAME: pixuser
+      MONGO_INITDB_ROOT_PASSWORD: pixpass
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: mongodb
+      SPRING_DATA_MONGODB_URI: mongodb://pixuser:pixpass@mongodb:27017/pixservice?authSource=admin
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
